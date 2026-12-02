@@ -26,6 +26,11 @@ const OUTPUT_PATH = join(OUTPUT_DIR, "entry.txt");
 const MAX_CHARS = 1000;
 
 // The gate the bounty seals: 1-1000 characters, real text, plain ASCII.
+// It also guards the recipe's completeness: exact amounts for the sauce,
+// the protein, the vegetables, the egg and the aromatics, step times and
+// heat levels, two variations and three tips, so a trimmed line can never
+// pass quietly. Characters are counted as code points, the way the sealed
+// scorer counts them, so the gate and the grade can never disagree.
 function checkRecipe(text: string, where: string): void {
   const chars = [...text].length;
   if (chars < 1 || chars > MAX_CHARS) {
@@ -40,6 +45,45 @@ function checkRecipe(text: string, where: string): void {
     throw new Error(
       `${where}: recipe must be plain ASCII, so bytes and characters agree`,
     );
+  }
+  for (const need of [
+    "2 cups cold day-old jasmine rice",
+    "2 eggs",
+    "150 g diced chicken thigh",
+    "12 prawns",
+    "1/2 cup peas and carrots",
+    "3 spring onions",
+    "2 garlic cloves",
+    "1 tbsp grated ginger",
+    "2 tbsp light soy",
+    "1 tbsp oyster sauce",
+    "1 tsp dark soy",
+    "1 tsp sesame oil",
+    "1/2 tsp sugar",
+    "white pepper",
+    "30 sec",
+    "2 min",
+    "3 min",
+    "1 min",
+    "until smoky",
+    "VARIATIONS:",
+    "Kimchi kick",
+    "Pineapple party",
+    "TIPS:",
+    "soggy",
+    "separate",
+  ]) {
+    if (!text.includes(need)) {
+      throw new Error(`${where}: recipe must keep ${JSON.stringify(need)}`);
+    }
+  }
+  if ((text.match(/VARIATIONS:/g) ?? []).length !== 1) {
+    throw new Error(`${where}: recipe must hold exactly two variations`);
+  }
+  for (const tip of ["(1)", "(2)", "(3)"]) {
+    if (!text.includes(tip)) {
+      throw new Error(`${where}: recipe must hold three numbered tips`);
+    }
   }
 }
 
