@@ -85,6 +85,14 @@ function checkRecipe(text: string, where: string): void {
       throw new Error(`${where}: recipe must hold three numbered tips`);
     }
   }
+  for (const step of ["1)", "2)", "3)", "4)", "5)", "6)"]) {
+    if (!text.includes(step)) {
+      throw new Error(`${where}: recipe must hold six numbered steps`);
+    }
+  }
+  if (!text.includes("full heat")) {
+    throw new Error(`${where}: recipe must name the full-heat step`);
+  }
 }
 
 checkRecipe(RECIPE, "recipe");
